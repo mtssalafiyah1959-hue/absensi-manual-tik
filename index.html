@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>☑️ Absensi Manual — Checkbox</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100vh;min-height:100dvh}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  color:#0f172a; line-height:1.5; overflow-x:hidden; position:relative;
+  background:#0b1026;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bg-mesh{position:fixed;inset:0;z-index:-3;
+  background:
+    radial-gradient(ellipse at 15% 20%, #7c3aed 0%, transparent 45%),
+    radial-gradient(ellipse at 85% 25%, #06b6d4 0%, transparent 45%),
+    radial-gradient(ellipse at 25% 85%, #ec4899 0%, transparent 45%),
+    radial-gradient(ellipse at 80% 80%, #3b82f6 0%, transparent 45%),
+    linear-gradient(135deg,#0b1026 0%,#1a1040 50%,#06102a 100%);
+  opacity:.9;
+}
+.bg-blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.55;z-index:-2;pointer-events:none;animation:blobFloat 24s ease-in-out infinite alternate}
+.bg-blob.b1{width:480px;height:480px;background:#8b5cf6;top:-140px;left:-100px}
+.bg-blob.b2{width:420px;height:420px;background:#22d3ee;bottom:-120px;right:-80px;animation-delay:-8s}
+.bg-blob.b3{width:380px;height:380px;background:#f472b6;top:42%;left:38%;animation-delay:-16s}
+@keyframes blobFloat{
+  0%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(50px,-30px) scale(1.12)}
+  66%{transform:translate(-40px,40px) scale(.94)}
+  100%{transform:translate(20px,-15px) scale(1.06)}
+}
+
+.container{max-width:900px;margin:0 auto;padding:20px 16px 60px;position:relative;z-index:1}
+h1{font-size:20px;font-weight:800;margin-bottom:6px;color:#fff;letter-spacing:.3px;text-shadow:0 2px 16px rgba(124,58,237,.5)}
+.sync-status{font-size:12px;color:rgba(255,255,255,.85);margin-bottom:16px;display:flex;align-items:center;gap:6px}
+.sync-status .dot{width:9px;height:9px;border-radius:50%;background:#9ca3af;display:inline-block;box-shadow:0 0 10px currentColor}
+.sync-status.online .dot{background:#34d399;color:#34d399}
+.sync-status.offline .dot{background:#f87171;color:#f87171}
+
+.panel{padding:20px;margin-bottom:16px;
+  background:linear-gradient(135deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 100%);
+  backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid rgba(255,255,255,.24);border-radius:20px;
+  box-shadow:0 12px 40px rgba(2,8,32,.35), inset 0 1px 0 rgba(255,255,255,.45)}
+.panel h2{font-size:16px;font-weight:800;margin-bottom:14px;color:#fff;letter-spacing:.3px;text-shadow:0 1px 10px rgba(124,58,237,.4)}
+
+.btn{padding:10px 16px;border:1px solid rgba(255,255,255,.3);border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.1);color:#fff;transition:all .25s;backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);white-space:nowrap;min-height:44px}
+.btn:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(135deg,rgba(59,130,246,.85) 0%,rgba(37,99,235,.75) 100%);border-color:rgba(147,197,253,.6)}
+.btn-primary:hover{background:linear-gradient(135deg,rgba(59,130,246,1) 0%,rgba(37,99,235,.9) 100%)}
+.btn-add{background:linear-gradient(135deg,rgba(16,185,129,.85) 0%,rgba(5,150,105,.75) 100%);border-color:rgba(110,231,183,.6)}
+.btn-add:hover{background:linear-gradient(135deg,rgba(16,185,129,1) 0%,rgba(5,150,105,.9) 100%)}
+.btn-warn{background:linear-gradient(135deg,rgba(245,158,11,.85) 0%,rgba(217,119,6,.75) 100%);border-color:rgba(253,230,138,.6)}
+.btn-warn:hover{background:linear-gradient(135deg,rgba(245,158,11,1) 0%,rgba(217,119,6,.9) 100%)}
+
+label{font-size:12px;font-weight:700;color:rgba(255,255,255,.85);display:block;margin-bottom:5px}
+input,select{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.28);border-radius:12px;font-size:14px;font-family:inherit;background:rgba(255,255,255,.1);color:#fff;backdrop-filter:blur(10px);min-height:44px}
+input::placeholder{color:rgba(255,255,255,.5)}
+input:focus,select:focus{outline:none;border-color:rgba(147,197,253,.8);box-shadow:0 0 0 3px rgba(59,130,246,.25);background:rgba(255,255,255,.16)}
+select option{background:#1a1040;color:#fff}
+input[type=date]{color-scheme:dark}
+.form-group{margin-bottom:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .form-group{flex:1;min-width:180px;margin-bottom:0}
+
+.info-box{background:rgba(245,158,11,.2);border:1px solid rgba(253,230,138,.5);border-left:4px solid rgba(245,158,11,.9);padding:10px 14px;border-radius:12px;font-size:13px;color:#fef3c7;margin-bottom:12px;backdrop-filter:blur(10px)}
+
+table{width:100%;border-collapse:collapse;font-size:13px;color:#fff}
+th,td{padding:10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}
+th{background:rgba(255,255,255,.1);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.9);white-space:nowrap;backdrop-filter:blur(10px)}
+tr:hover td{background:rgba(255,255,255,.06)}
+.table-scroll{overflow-x:auto;border-radius:14px;-webkit-overflow-scrolling:touch}
+.badge{background:rgba(59,130,246,.35);color:#dbeafe;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid rgba(147,197,253,.4);display:inline-block}
+.badge-info{background:rgba(6,182,212,.3);color:#a5f3fc;border-color:rgba(103,232,249,.4)}
+.badge-hadir{background:rgba(16,185,129,.35);color:#a7f3d0;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid rgba(110,231,183,.5)}
+.badge-belum{background:rgba(245,158,11,.35);color:#fde68a;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:700;border:1px solid rgba(253,230,138,.5)}
+code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-radius:6px;font-weight:700;font-size:12px;border:1px solid rgba(196,181,253,.4)}
+.empty{text-align:center;color:rgba(255,255,255,.55);padding:24px;font-style:italic}
+.cb-cell{text-align:center}
+.cb-cell input{width:18px;height:18px;cursor:pointer;accent-color:#8b5cf6;min-height:auto}
+.absensi-cb{width:18px;height:18px;cursor:pointer;accent-color:#22c55e;min-height:auto}
+.bulk-info{background:rgba(59,130,246,.25);border:1px solid rgba(147,197,253,.4);border-radius:10px;padding:5px 10px;font-size:12px;display:flex;align-items:center;gap:8px;color:#dbeafe}
+.bulk-info .dirty{color:#fde68a;font-weight:800}
+
+.toast{position:fixed;top:20px;right:20px;padding:12px 18px;border-radius:14px;z-index:6000;display:none;max-width:340px;font-size:13px;font-weight:700;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(20px)}
+
+@media(max-width:640px){
+  .container{padding:14px 12px 60px}
+  h1{font-size:17px}
+  .panel{padding:16px;border-radius:16px}
+  .btn{min-height:44px;font-size:13px;flex:1 1 auto}
+  input,select{font-size:16px;min-height:48px}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar .form-group{width:100%}
+  .toolbar .btn{width:100%}
+  .bulk-info{width:100%;justify-content:space-between}
+  .table-scroll{overflow:visible;border-radius:0}
+  .table-scroll table,.table-scroll thead,.table-scroll tbody,.table-scroll tr,.table-scroll td{display:block;width:100%}
+  .table-scroll thead{position:absolute;left:-9999px;top:-9999px}
+  .table-scroll tr{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:14px;margin-bottom:10px;padding:6px 4px;box-shadow:0 4px 14px rgba(2,8,32,.25), inset 0 1px 0 rgba(255,255,255,.25)}
+  .table-scroll td{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px dashed rgba(255,255,255,.1);text-align:right;font-size:13px}
+  .table-scroll td:last-child{border-bottom:none}
+  .table-scroll td::before{content:attr(data-label);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.65);flex:0 0 auto;text-align:left;margin-right:auto}
+  .table-scroll td.cb-cell{justify-content:flex-start;border-bottom:1px solid rgba(255,255,255,.12)}
+  .table-scroll td.empty{display:block;text-align:center;border:none}
+  .table-scroll td.empty::before{content:none}
+  .toast{left:12px;right:12px;top:12px;max-width:none;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="bg-blob b1"></div>
+<div class="bg-blob b2"></div>
+<div class="bg-blob b3"></div>
+
+<div class="container">
+<h1>☑️ Absensi Manual — Checkbox</h1>
+<div class="sync-status" id="syncStatus"><span class="dot"></span><span id="syncText">Menghubungkan ke Firebase...</span></div>
+
+<div class="panel">
+<h2>☑️ Absensi Manual (Checkbox)</h2>
+<div class="info-box">Centang siswa yang <strong>hadir</strong> tanpa scan QR, lalu tekan <strong>💾 Simpan</strong>. Tersinkron dengan panel <strong>✅ Absensi Scan</strong> &amp; Firebase. Perubahan dari scan kamera otomatis memperbarui checkbox di sini.</div>
+
+<div class="toolbar">
+<div class="form-group">
+<label for="absenManualKelas">Pilih Kelas</label>
+<select id="absenManualKelas" onchange="onAbsenManualKonteksChange()"><option value="">-- Pilih Kelas --</option></select>
+</div>
+<div class="form-group">
+<label for="absenManualTanggal">Tanggal</label>
+<input type="date" id="absenManualTanggal" onchange="onAbsenManualKonteksChange()">
+</div>
+</div>
+
+<div class="toolbar">
+<button type="button" class="btn btn-add" onclick="absenCentangSemua()">✅ Centang Semua</button>
+<button type="button" class="btn btn-warn" onclick="absenKosongkanSemua()">⬜ Kosongkan Semua</button>
+<button type="button" class="btn btn-primary" id="absenSimpanBtn" onclick="simpanAbsensiCheckbox()">💾 Simpan Absensi Manual</button>
+<div class="bulk-info" id="absenInfo" style="display:none;">
+  <span id="absenHadirCount">0</span><span>dicentang</span>
+  <span id="absenDirty" class="dirty" style="display:none;">• belum disimpan</span>
+</div>
+</div>
+
+<div class="table-scroll">
+<table>
+<thead><tr>
+  <th class="cb-cell"><input type="checkbox" id="selectAllAbsen" onchange="toggleSelectAllAbsen()"></th>
+  <th>No</th><th>Nama</th><th>Kelas</th><th>Kode Akses</th><th>Status</th><th>Waktu</th>
+</tr></thead>
+<tbody id="absenCheckboxBody"><tr><td colspan="7" class="empty">Pilih kelas untuk melihat daftar absensi manual.</td></tr></tbody>
+</table>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+// =====================================================
+// === FIREBASE INIT (SAMA DENGAN PANEL ADMIN) ===
+// =====================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyD1BNQikImiyY2272QqRHOiGJy9DI3yzvk",
+  authDomain: "scan-tik.firebaseapp.com",
+  projectId: "scan-tik",
+  storageBucket: "scan-tik.firebasestorage.app",
+  messagingSenderId: "880880692595",
+  appId: "1:880880692595:web:bcd9694060b5cdbf4ba906",
+  measurementId: "G-J4B8EXZ9X9"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const COL_USERS = 'users';
+const COL_ABSENSI = 'absensi';
+
+function setSyncStatus(ok, text) {
+    const el = document.getElementById('syncStatus');
+    const txt = document.getElementById('syncText');
+    el.classList.toggle('online', ok === true);
+    el.classList.toggle('offline', ok === false);
+    txt.textContent = text;
+}
+
+// =====================================================
+// === STATE ===
+// =====================================================
+let dataList = [], absensiList = [];
+let counterAbsensi = 1;
+let absenDraft = new Set();
+let absenDirty = false;
+let absenKonteks = { kelas: '', tanggal: '' };
+
+// === UTILITAS ===
+const norm = v => String(v || '').trim().toLowerCase();
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+function showToast(m, c) { c = c || '#111827'; const t = document.getElementById('toast'); t.textContent = m; t.style.background = c; t.style.display = 'block'; clearTimeout(t._tm); t._tm = setTimeout(() => t.style.display = 'none', 3500) }
+function getTodayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function formatWaktu(ts) { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); }
+function nextAbsensiId() { return 'ABS-' + String(counterAbsensi).padStart(4, '0') }
+
+// === FIREBASE CRUD ===
+async function fbDeleteAbsensiByKelasTanggal(kelas, tanggal) {
+    const snap = await db.collection(COL_ABSENSI).where('kelas','==',kelas).where('tanggal','==',tanggal).get();
+    const batch = db.batch(); snap.forEach(d => batch.delete(d.ref)); await batch.commit();
+}
+
+// === REALTIME LISTENERS ===
+function startRealtimeListeners() {
+    db.collection(COL_USERS).onSnapshot(snap => {
+        dataList = [];
+        snap.forEach(d => dataList.push(d.data()));
+        updateAbsenManualKelasOptions();
+        if (!absenDirty) { syncAbsenDraft(); renderAbsenCheckbox(); }
+        setSyncStatus(true, 'Tersinkron • ' + dataList.length + ' pengguna');
+    }, err => { setSyncStatus(false, 'Gagal memuat users: ' + err.message); });
+
+    db.collection(COL_ABSENSI).onSnapshot(snap => {
+        absensiList = [];
+        snap.forEach(d => absensiList.push(d.data()));
+        let maxNum = 0;
+        absensiList.forEach(a => { const m = /^ABS-(\d+)$/.exec(a.id || ''); if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10)); });
+        counterAbsensi = maxNum + 1;
+        if (!absenDirty) { syncAbsenDraft(); renderAbsenCheckbox(); }
+    });
+}
+
+// === INISIALISASI ===
+document.getElementById('absenManualTanggal').value = getTodayStr();
+startRealtimeListeners();
+
+// === ABSENSI MANUAL (CHECKBOX) ===
+function updateAbsenManualKelasOptions() {
+    const sel = document.getElementById('absenManualKelas'); if (!sel) return;
+    const cur = sel.value;
+    const j = [...new Set(dataList.map(d => d.jenjang).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">-- Pilih Kelas --</option>' + j.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+    if (cur && j.includes(cur)) sel.value = cur;
+}
+function onAbsenManualKonteksChange() {
+    absenKonteks.kelas = document.getElementById('absenManualKelas').value;
+    absenKonteks.tanggal = document.getElementById('absenManualTanggal').value || getTodayStr();
+    absenDirty = false;
+    syncAbsenDraft();
+    renderAbsenCheckbox();
+}
+function syncAbsenDraft() {
+    const kelas = document.getElementById('absenManualKelas')?.value || '';
+    const tanggal = document.getElementById('absenManualTanggal')?.value || getTodayStr();
+    absenDraft.clear();
+    absensiList.filter(a => a.kelas === kelas && a.tanggal === tanggal).forEach(a => absenDraft.add(a.userId));
+    absenKonteks = { kelas, tanggal };
+}
+function renderAbsenCheckbox() {
+    const kelas = document.getElementById('absenManualKelas')?.value || '';
+    const tanggal = document.getElementById('absenManualTanggal')?.value || getTodayStr();
+    const tbody = document.getElementById('absenCheckboxBody');
+    const info = document.getElementById('absenInfo');
+    const countEl = document.getElementById('absenHadirCount');
+    const dirtyEl = document.getElementById('absenDirty');
+    if (!kelas) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">Pilih kelas untuk melihat daftar absensi manual.</td></tr>';
+        info.style.display = 'none';
+        return;
+    }
+    const siswa = dataList.filter(u => u.jenjang === kelas).sort((a, b) => a.nama.localeCompare(b.nama));
+    if (!siswa.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty">Tidak ada siswa di kelas ini.</td></tr>';
+        info.style.display = 'none';
+        return;
+    }
+    const mapAbsen = {};
+    absensiList.filter(a => a.kelas === kelas && a.tanggal === tanggal).forEach(a => { mapAbsen[a.userId] = a; });
+    tbody.innerHTML = siswa.map((u, i) => {
+        const checked = absenDraft.has(u.id);
+        const a = mapAbsen[u.id];
+        const waktu = a ? formatWaktu(a.waktu) : '-';
+        const status = checked ? '<span class="badge-hadir">Hadir</span>' : '<span class="badge-belum">Belum</span>';
+        return '<tr>' +
+            '<td class="cb-cell" data-label="Pilih"><input type="checkbox" class="absensi-cb" ' + (checked ? 'checked' : '') + ' onchange="toggleAbsenCheckbox(\'' + u.id + '\', this.checked)"></td>' +
+            '<td data-label="No">' + (i + 1) + '</td>' +
+            '<td data-label="Nama">' + esc(u.nama) + '</td>' +
+            '<td data-label="Kelas"><span class="badge badge-info">' + esc(u.jenjang) + '</span></td>' +
+            '<td data-label="Kode Akses"><code class="kode">' + esc(u.kodeAkses) + '</code></td>' +
+            '<td data-label="Status">' + status + '</td>' +
+            '<td data-label="Waktu">' + waktu + '</td>' +
+            '</tr>';
+    }).join('');
+    countEl.textContent = absenDraft.size;
+    info.style.display = 'flex';
+    dirtyEl.style.display = absenDirty ? 'inline' : 'none';
+    const sa = document.getElementById('selectAllAbsen');
+    if (sa) sa.checked = siswa.length > 0 && siswa.every(u => absenDraft.has(u.id));
+}
+function toggleAbsenCheckbox(uid, checked) {
+    if (checked) absenDraft.add(uid); else absenDraft.delete(uid);
+    absenDirty = true;
+    renderAbsenCheckbox();
+}
+function toggleSelectAllAbsen() {
+    const c = document.getElementById('selectAllAbsen').checked;
+    const kelas = document.getElementById('absenManualKelas')?.value || '';
+    const siswa = dataList.filter(u => u.jenjang === kelas);
+    if (c) siswa.forEach(u => absenDraft.add(u.id));
+    else siswa.forEach(u => absenDraft.delete(u.id));
+    absenDirty = true;
+    renderAbsenCheckbox();
+}
+function absenCentangSemua() {
+    const kelas = document.getElementById('absenManualKelas')?.value || '';
+    if (!kelas) { showToast('Pilih kelas terlebih dahulu!', '#f59e0b'); return; }
+    dataList.filter(u => u.jenjang === kelas).forEach(u => absenDraft.add(u.id));
+    absenDirty = true;
+    renderAbsenCheckbox();
+}
+function absenKosongkanSemua() {
+    absenDraft.clear();
+    absenDirty = true;
+    renderAbsenCheckbox();
+}
+async function simpanAbsensiCheckbox() {
+    const kelas = document.getElementById('absenManualKelas')?.value || '';
+    const tanggal = document.getElementById('absenManualTanggal')?.value || getTodayStr();
+    if (!kelas) { showToast('Pilih kelas terlebih dahulu!', '#f59e0b'); return; }
+    const btn = document.getElementById('absenSimpanBtn');
+    btn.disabled = true; btn.textContent = '⏳ Menyimpan...';
+    try {
+        await fbDeleteAbsensiByKelasTanggal(kelas, tanggal);
+        const now = Date.now();
+        let idx = counterAbsensi;
+        const batch = db.batch();
+        absenDraft.forEach(uid => {
+            const u = dataList.find(d => d.id === uid); if (!u) return;
+            const id = 'ABS-' + String(idx++).padStart(4, '0');
+            batch.set(db.collection(COL_ABSENSI).doc(id), {
+                id, userId: u.id, nama: u.nama, kelas: u.jenjang, kodeAkses: u.kodeAkses, tanggal, waktu: now
+            });
+        });
+        await batch.commit();
+        absenDirty = false;
+        showToast('✅ Absensi manual disimpan: ' + absenDraft.size + ' hadir.', '#10b981');
+        renderAbsenCheckbox();
+    } catch (err) {
+        alert('Gagal simpan absensi manual: ' + err.message);
+    }
+    btn.disabled = false; btn.textContent = '💾 Simpan Absensi Manual';
+}
+
+// === WARNING SEBELUM TUTUP JIKA BELUM DISIMPAN ===
+window.addEventListener('beforeunload', (e) => {
+    if (absenDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+</script>
+</body>
+</html>
