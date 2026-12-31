@@ -69,6 +69,23 @@ input[type=date]{color-scheme:dark}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .toolbar .form-group{flex:1;min-width:180px;margin-bottom:0}
 
+/* === STICKY BAR === */
+.sticky-bar{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:linear-gradient(135deg,rgba(30,40,80,.92) 0%,rgba(20,25,55,.92) 100%);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:16px;
+  padding:12px;
+  margin-bottom:14px;
+  box-shadow:0 8px 28px rgba(2,8,32,.45), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.sticky-bar .toolbar{margin-bottom:10px}
+.sticky-bar .toolbar:last-child{margin-bottom:0}
+
 .info-box{background:rgba(245,158,11,.2);border:1px solid rgba(253,230,138,.5);border-left:4px solid rgba(245,158,11,.9);padding:10px 14px;border-radius:12px;font-size:13px;color:#fef3c7;margin-bottom:12px;backdrop-filter:blur(10px)}
 
 table{width:100%;border-collapse:collapse;font-size:13px;color:#fff}
@@ -100,16 +117,103 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
   .toolbar .form-group{width:100%}
   .toolbar .btn{width:100%}
   .bulk-info{width:100%;justify-content:space-between}
+
+  /* Sticky bar mobile: ringkas, 2 kolom */
+  .sticky-bar{
+    padding:10px;
+    border-radius:14px;
+    top:8px;
+  }
+  .sticky-bar .toolbar{
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-bottom:8px;
+  }
+  .sticky-bar .toolbar:last-child{margin-bottom:0}
+  .sticky-bar .form-group{
+    flex:1 1 calc(50% - 3px);
+    min-width:0;
+    margin-bottom:0;
+  }
+  .sticky-bar .form-group label{font-size:11px;margin-bottom:3px}
+  .sticky-bar .form-group select,
+  .sticky-bar .form-group input{font-size:14px;min-height:42px;padding:8px 10px}
+  .sticky-bar .btn{
+    flex:1 1 calc(50% - 3px);
+    min-height:42px;
+    font-size:12px;
+    padding:8px 10px;
+  }
+  .sticky-bar .btn-primary{flex:1 1 100%}
+  .sticky-bar .bulk-info{width:100%;justify-content:space-between;padding:5px 10px}
+
+  /* === TAMPILAN DAFTAR SISWA DI PONSEL: SATU BARIS PER CARD === */
   .table-scroll{overflow:visible;border-radius:0}
-  .table-scroll table,.table-scroll thead,.table-scroll tbody,.table-scroll tr,.table-scroll td{display:block;width:100%}
-  .table-scroll thead{position:absolute;left:-9999px;top:-9999px}
-  .table-scroll tr{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:14px;margin-bottom:10px;padding:6px 4px;box-shadow:0 4px 14px rgba(2,8,32,.25), inset 0 1px 0 rgba(255,255,255,.25)}
-  .table-scroll td{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px dashed rgba(255,255,255,.1);text-align:right;font-size:13px}
-  .table-scroll td:last-child{border-bottom:none}
-  .table-scroll td::before{content:attr(data-label);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.65);flex:0 0 auto;text-align:left;margin-right:auto}
-  .table-scroll td.cb-cell{justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12)}
-  .table-scroll td.empty{display:block;text-align:center;border:none}
+  .table-scroll table,
+  .table-scroll tbody,
+  .table-scroll tr,
+  .table-scroll td{display:block;width:100%}
+  .table-scroll thead{display:none}
+
+  .table-scroll tr{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.2);
+    border-radius:16px;
+    margin-bottom:10px;
+    padding:12px 14px;
+    box-shadow:0 4px 14px rgba(2,8,32,.25), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+
+  .table-scroll td{
+    border:none;
+    padding:0;
+    display:block;
+    text-align:left;
+    font-size:14px;
+    background:transparent !important;
+  }
+  .table-scroll td::before{content:none}
+
+  .table-scroll td[data-label="No"]{display:none}
+
+  .table-scroll td[data-label="Nama"]{
+    flex:1 1 auto;
+    min-width:0;
+    font-weight:700;
+    line-height:1.3;
+    overflow-wrap:anywhere;
+  }
+
+  .table-scroll td[data-label="Status"]{
+    flex:0 0 auto;
+    margin-left:auto;
+  }
+
+  .table-scroll td.cb-cell{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:none;
+  }
+  .table-scroll td.cb-cell input.absensi-cb{
+    width:24px;
+    height:24px;
+    margin:0;
+  }
+
+  .table-scroll td.empty{
+    display:block;
+    text-align:center;
+    border:none;
+  }
   .table-scroll td.empty::before{content:none}
+
   .toast{left:12px;right:12px;top:12px;max-width:none;text-align:center}
 }
 </style>
@@ -128,25 +232,27 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
 <h2>☑️ Absensi Manual (Checkbox)</h2>
 <div class="info-box">Centang siswa yang <strong>hadir</strong> tanpa scan QR, lalu tekan <strong>💾 Simpan</strong>. Tersinkron dengan panel <strong>✅ Absensi Scan</strong> &amp; Firebase. Perubahan dari scan kamera otomatis memperbarui checkbox di sini.</div>
 
-<div class="toolbar">
-<div class="form-group">
-<label for="absenManualKelas">Pilih Kelas</label>
-<select id="absenManualKelas" onchange="onAbsenManualKonteksChange()"><option value="">-- Pilih Kelas --</option></select>
-</div>
-<div class="form-group">
-<label for="absenManualTanggal">Tanggal</label>
-<input type="date" id="absenManualTanggal" onchange="onAbsenManualKonteksChange()">
-</div>
-</div>
+<div class="sticky-bar">
+  <div class="toolbar">
+    <div class="form-group">
+      <label for="absenManualKelas">Pilih Kelas</label>
+      <select id="absenManualKelas" onchange="onAbsenManualKonteksChange()"><option value="">-- Pilih Kelas --</option></select>
+    </div>
+    <div class="form-group">
+      <label for="absenManualTanggal">Tanggal</label>
+      <input type="date" id="absenManualTanggal" onchange="onAbsenManualKonteksChange()">
+    </div>
+  </div>
 
-<div class="toolbar">
-<button type="button" class="btn btn-add" onclick="absenCentangSemua()">✅ Centang Semua</button>
-<button type="button" class="btn btn-warn" onclick="absenKosongkanSemua()">⬜ Kosongkan Semua</button>
-<button type="button" class="btn btn-primary" id="absenSimpanBtn" onclick="simpanAbsensiCheckbox()">💾 Simpan Absensi Manual</button>
-<div class="bulk-info" id="absenInfo" style="display:none;">
-  <span id="absenHadirCount">0</span><span>dicentang</span>
-  <span id="absenDirty" class="dirty" style="display:none;">• belum disimpan</span>
-</div>
+  <div class="toolbar">
+    <button type="button" class="btn btn-add" onclick="absenCentangSemua()">✅ Centang Semua</button>
+    <button type="button" class="btn btn-warn" onclick="absenKosongkanSemua()">⬜ Kosongkan Semua</button>
+    <button type="button" class="btn btn-primary" id="absenSimpanBtn" onclick="simpanAbsensiCheckbox()">💾 Simpan Absensi Manual</button>
+    <div class="bulk-info" id="absenInfo" style="display:none;">
+      <span id="absenHadirCount">0</span><span>dicentang</span>
+      <span id="absenDirty" class="dirty" style="display:none;">• belum disimpan</span>
+    </div>
+  </div>
 </div>
 
 <div class="table-scroll">
