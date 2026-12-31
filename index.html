@@ -107,7 +107,7 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
   .table-scroll td{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px dashed rgba(255,255,255,.1);text-align:right;font-size:13px}
   .table-scroll td:last-child{border-bottom:none}
   .table-scroll td::before{content:attr(data-label);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.65);flex:0 0 auto;text-align:left;margin-right:auto}
-  .table-scroll td.cb-cell{justify-content:flex-start;border-bottom:1px solid rgba(255,255,255,.12)}
+  .table-scroll td.cb-cell{justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.12)}
   .table-scroll td.empty{display:block;text-align:center;border:none}
   .table-scroll td.empty::before{content:none}
   .toast{left:12px;right:12px;top:12px;max-width:none;text-align:center}
@@ -152,10 +152,10 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
 <div class="table-scroll">
 <table>
 <thead><tr>
-  <th class="cb-cell"><input type="checkbox" id="selectAllAbsen" onchange="toggleSelectAllAbsen()"></th>
-  <th>No</th><th>Nama</th><th>Kelas</th><th>Kode Akses</th><th>Status</th><th>Waktu</th>
+  <th>No</th><th>Nama</th><th>Status</th>
+  <th class="cb-cell"><input type="checkbox" id="selectAllAbsen" onchange="toggleSelectAllAbsen()"> Hadir</th>
 </tr></thead>
-<tbody id="absenCheckboxBody"><tr><td colspan="7" class="empty">Pilih kelas untuk melihat daftar absensi manual.</td></tr></tbody>
+<tbody id="absenCheckboxBody"><tr><td colspan="4" class="empty">Pilih kelas untuk melihat daftar absensi manual.</td></tr></tbody>
 </table>
 </div>
 </div>
@@ -269,31 +269,24 @@ function renderAbsenCheckbox() {
     const countEl = document.getElementById('absenHadirCount');
     const dirtyEl = document.getElementById('absenDirty');
     if (!kelas) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty">Pilih kelas untuk melihat daftar absensi manual.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Pilih kelas untuk melihat daftar absensi manual.</td></tr>';
         info.style.display = 'none';
         return;
     }
     const siswa = dataList.filter(u => u.jenjang === kelas).sort((a, b) => a.nama.localeCompare(b.nama));
     if (!siswa.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty">Tidak ada siswa di kelas ini.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Tidak ada siswa di kelas ini.</td></tr>';
         info.style.display = 'none';
         return;
     }
-    const mapAbsen = {};
-    absensiList.filter(a => a.kelas === kelas && a.tanggal === tanggal).forEach(a => { mapAbsen[a.userId] = a; });
     tbody.innerHTML = siswa.map((u, i) => {
         const checked = absenDraft.has(u.id);
-        const a = mapAbsen[u.id];
-        const waktu = a ? formatWaktu(a.waktu) : '-';
         const status = checked ? '<span class="badge-hadir">Hadir</span>' : '<span class="badge-belum">Belum</span>';
         return '<tr>' +
-            '<td class="cb-cell" data-label="Pilih"><input type="checkbox" class="absensi-cb" ' + (checked ? 'checked' : '') + ' onchange="toggleAbsenCheckbox(\'' + u.id + '\', this.checked)"></td>' +
             '<td data-label="No">' + (i + 1) + '</td>' +
             '<td data-label="Nama">' + esc(u.nama) + '</td>' +
-            '<td data-label="Kelas"><span class="badge badge-info">' + esc(u.jenjang) + '</span></td>' +
-            '<td data-label="Kode Akses"><code class="kode">' + esc(u.kodeAkses) + '</code></td>' +
             '<td data-label="Status">' + status + '</td>' +
-            '<td data-label="Waktu">' + waktu + '</td>' +
+            '<td class="cb-cell" data-label="Hadir"><input type="checkbox" class="absensi-cb" ' + (checked ? 'checked' : '') + ' onchange="toggleAbsenCheckbox(\'' + u.id + '\', this.checked)"></td>' +
             '</tr>';
     }).join('');
     countEl.textContent = absenDraft.size;
