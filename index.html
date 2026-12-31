@@ -118,88 +118,82 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
   .toolbar .btn{width:100%}
   .bulk-info{width:100%;justify-content:space-between}
 
-  /* Sticky bar mobile: ringkas, 2 kolom */
-  .sticky-bar{
-    padding:10px;
-    border-radius:14px;
-    top:8px;
-  }
-  .sticky-bar .toolbar{
-    flex-direction:row;
-    flex-wrap:wrap;
-    gap:6px;
-    margin-bottom:8px;
-  }
+  /* Sticky bar mobile */
+  .sticky-bar{padding:10px;border-radius:14px;top:8px}
+  .sticky-bar .toolbar{flex-direction:row;flex-wrap:wrap;gap:6px;margin-bottom:8px}
   .sticky-bar .toolbar:last-child{margin-bottom:0}
-  .sticky-bar .form-group{
-    flex:1 1 calc(50% - 3px);
-    min-width:0;
-    margin-bottom:0;
-  }
+  .sticky-bar .form-group{flex:1 1 calc(50% - 3px);min-width:0;margin-bottom:0}
   .sticky-bar .form-group label{font-size:11px;margin-bottom:3px}
   .sticky-bar .form-group select,
   .sticky-bar .form-group input{font-size:14px;min-height:42px;padding:8px 10px}
-  .sticky-bar .btn{
-    flex:1 1 calc(50% - 3px);
-    min-height:42px;
-    font-size:12px;
-    padding:8px 10px;
-  }
+  .sticky-bar .btn{flex:1 1 calc(50% - 3px);min-height:42px;font-size:12px;padding:8px 10px}
   .sticky-bar .btn-primary{flex:1 1 100%}
   .sticky-bar .bulk-info{width:100%;justify-content:space-between;padding:5px 10px}
 
-  /* === TAMPILAN DAFTAR SISWA DI PONSEL: SATU BARIS PER CARD === */
+  /* === DAFTAR SISWA: SATU BARIS PER CARD === */
   .table-scroll{overflow:visible;border-radius:0}
-  .table-scroll table,
-  .table-scroll tbody,
-  .table-scroll tr,
-  .table-scroll td{display:block;width:100%}
+  .table-scroll table{display:block;width:100%}
   .table-scroll thead{display:none}
+  .table-scroll tbody{display:block;width:100%}
 
+  /* Card siswa: flex row */
   .table-scroll tr{
     display:flex;
+    flex-direction:row;
     align-items:center;
     justify-content:space-between;
-    gap:8px;
+    gap:10px;
     background:rgba(255,255,255,.06);
     border:1px solid rgba(255,255,255,.2);
     border-radius:16px;
     margin-bottom:10px;
     padding:12px 14px;
     box-shadow:0 4px 14px rgba(2,8,32,.25), inset 0 1px 0 rgba(255,255,255,.25);
+    width:100%;
   }
 
+  /* Semua td: JANGAN width:100% */
   .table-scroll td{
     border:none;
     padding:0;
-    display:block;
+    margin:0;
     text-align:left;
     font-size:14px;
     background:transparent !important;
+    width:auto;
+    flex:0 0 auto;
   }
   .table-scroll td::before{content:none}
 
+  /* Sembunyikan kolom No */
   .table-scroll td[data-label="No"]{display:none}
 
+  /* Nama: ambil sisa ruang, wrap di dalam cell */
   .table-scroll td[data-label="Nama"]{
     flex:1 1 auto;
     min-width:0;
+    max-width:calc(100% - 140px);
     font-weight:700;
     line-height:1.3;
-    overflow-wrap:anywhere;
+    overflow-wrap:break-word;
+    word-break:break-word;
+    white-space:normal;
   }
 
+  /* Status: tidak menyusut */
   .table-scroll td[data-label="Status"]{
     flex:0 0 auto;
-    margin-left:auto;
+    white-space:nowrap;
   }
 
+  /* Checkbox: paling kanan */
   .table-scroll td.cb-cell{
     flex:0 0 auto;
     display:flex;
     align-items:center;
     justify-content:center;
     border:none;
+    width:auto;
   }
   .table-scroll td.cb-cell input.absensi-cb{
     width:24px;
@@ -207,8 +201,10 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
     margin:0;
   }
 
+  /* Empty state */
   .table-scroll td.empty{
     display:block;
+    width:100%;
     text-align:center;
     border:none;
   }
