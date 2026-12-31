@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Absensi</title>
+<title>☑️ Absensi Manual — Checkbox</title>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -101,7 +101,7 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
 .empty{text-align:center;color:rgba(255,255,255,.55);padding:24px;font-style:italic}
 .cb-cell{text-align:center}
 .cb-cell input{width:18px;height:18px;cursor:pointer;accent-color:#8b5cf6;min-height:auto}
-.absensi-cb{width:18px;height:18px;cursor:pointer;accent-color:#22c55e;min-height:auto}
+.absensi-cb{width:18px;height:18px;cursor:pointer;accent-color:#22c55e;min-height:18px;width:18px}
 .bulk-info{background:rgba(59,130,246,.25);border:1px solid rgba(147,197,253,.4);border-radius:10px;padding:5px 10px;font-size:12px;display:flex;align-items:center;gap:8px;color:#dbeafe}
 .bulk-info .dirty{color:#fde68a;font-weight:800}
 
@@ -221,12 +221,13 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
 <div class="bg-blob b3"></div>
 
 <div class="container">
-<h1>☑️ Absensi Manual — Checkbox</h1>
+<h1>Mochammad Tsalis AbdullohCheckbox</h1>
 <div class="sync-status" id="syncStatus"><span class="dot"></span><span id="syncText">Menghubungkan ke Firebase...</span></div>
 
 <div class="panel">
-<h2> Absensi Manual Tehnik Informasi</h2>
+<h2> tehnik Informatika </h2>
 
+<!-- STICKY: Kelas, Tanggal, Pencarian, Tombol Simpan -->
 <div class="sticky-bar">
   <div class="toolbar">
     <div class="form-group">
@@ -240,13 +241,22 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
   </div>
 
   <div class="toolbar">
-    <button type="button" class="btn btn-add" onclick="absenCentangSemua()">✅ Centang Semua</button>
-    <button type="button" class="btn btn-warn" onclick="absenKosongkanSemua()">⬜ Kosongkan Semua</button>
-    <button type="button" class="btn btn-primary" id="absenSimpanBtn" onclick="simpanAbsensiCheckbox()">💾 Simpan Absensi Manual</button>
-    <div class="bulk-info" id="absenInfo" style="display:none;">
-      <span id="absenHadirCount">0</span><span>dicentang</span>
-      <span id="absenDirty" class="dirty" style="display:none;">• belum disimpan</span>
+    <div class="form-group">
+      <label for="absenManualSearch">🔍 Cari Nama / Kode Akses</label>
+      <input type="text" id="absenManualSearch" placeholder="Ketik nama atau kode akses..." oninput="renderAbsenCheckbox()">
     </div>
+    <button type="button" class="btn btn-primary" id="absenSimpanBtn" onclick="simpanAbsensiCheckbox()">💾 Simpan Absensi Manual</button>
+  </div>
+</div>
+
+<!-- NON-STICKY: Tombol Centang Semua & Kosongkan Semua + Info -->
+<div class="toolbar">
+  <button type="button" class="btn btn-add" onclick="absenCentangSemua()">✅ Centang Semua</button>
+  <button type="button" class="btn btn-warn" onclick="absenKosongkanSemua()">⬜ Kosongkan Semua</button>
+  <div class="bulk-info" id="absenInfo" style="display:none;">
+    <span>✅ <span id="absenHadirCount">0</span> dicentang</span>
+    <span>⬜ <span id="absenBelumCount">0</span> tidak dicentang</span>
+    <span id="absenDirty" class="dirty" style="display:none;">• belum disimpan</span>
   </div>
 </div>
 
@@ -269,7 +279,7 @@ code.kode{background:rgba(139,92,246,.3);color:#e9d5ff;padding:2px 7px;border-ra
 
 <script>
 // =====================================================
-// === FIREBASE INIT (SAMA DENGAN PANEL ADMIN) ===
+// === FIREBASE INIT ===
 // =====================================================
 const firebaseConfig = {
   apiKey: "AIzaSyD1BNQikImiyY2272QqRHOiGJy9DI3yzvk",
@@ -365,21 +375,43 @@ function syncAbsenDraft() {
 function renderAbsenCheckbox() {
     const kelas = document.getElementById('absenManualKelas')?.value || '';
     const tanggal = document.getElementById('absenManualTanggal')?.value || getTodayStr();
+    const keyword = norm(document.getElementById('absenManualSearch')?.value || '');
     const tbody = document.getElementById('absenCheckboxBody');
     const info = document.getElementById('absenInfo');
     const countEl = document.getElementById('absenHadirCount');
+    const belumEl = document.getElementById('absenBelumCount');
     const dirtyEl = document.getElementById('absenDirty');
+
     if (!kelas) {
         tbody.innerHTML = '<tr><td colspan="4" class="empty">Pilih kelas untuk melihat daftar absensi manual.</td></tr>';
         info.style.display = 'none';
         return;
     }
-    const siswa = dataList.filter(u => u.jenjang === kelas).sort((a, b) => a.nama.localeCompare(b.nama));
-    if (!siswa.length) {
+    let siswa = dataList.filter(u => u.jenjang === kelas).sort((a, b) => a.nama.localeCompare(b.nama));
+
+    // Filter pencarian
+    const siswaAll = siswa.length;
+    if (keyword) {
+        siswa = siswa.filter(u =>
+            norm(u.nama).includes(keyword) ||
+            norm(u.kodeAkses).includes(keyword)
+        );
+    }
+
+    if (!siswaAll) {
         tbody.innerHTML = '<tr><td colspan="4" class="empty">Tidak ada siswa di kelas ini.</td></tr>';
         info.style.display = 'none';
         return;
     }
+    if (!siswa.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty">Tidak ada siswa yang cocok dengan pencarian.</td></tr>';
+        info.style.display = 'flex';
+        countEl.textContent = 0;
+        belumEl.textContent = siswaAll;
+        dirtyEl.style.display = absenDirty ? 'inline' : 'none';
+        return;
+    }
+
     tbody.innerHTML = siswa.map((u, i) => {
         const checked = absenDraft.has(u.id);
         const status = checked ? '<span class="badge-hadir">Hadir</span>' : '<span class="badge-belum">Belum</span>';
@@ -390,9 +422,16 @@ function renderAbsenCheckbox() {
             '<td class="cb-cell" data-label="Hadir"><input type="checkbox" class="absensi-cb" ' + (checked ? 'checked' : '') + ' onchange="toggleAbsenCheckbox(\'' + u.id + '\', this.checked)"></td>' +
             '</tr>';
     }).join('');
-    countEl.textContent = absenDraft.size;
+
+    // Hitung jumlah dari SEMUA siswa kelas (bukan hanya hasil filter)
+    const siswaKelas = dataList.filter(u => u.jenjang === kelas);
+    const totalHadir = siswaKelas.filter(u => absenDraft.has(u.id)).length;
+    const totalBelum = siswaKelas.length - totalHadir;
+    countEl.textContent = totalHadir;
+    belumEl.textContent = totalBelum;
     info.style.display = 'flex';
     dirtyEl.style.display = absenDirty ? 'inline' : 'none';
+
     const sa = document.getElementById('selectAllAbsen');
     if (sa) sa.checked = siswa.length > 0 && siswa.every(u => absenDraft.has(u.id));
 }
